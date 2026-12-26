@@ -65,7 +65,10 @@ struct JZFile {
 JZFile *
 jzfile_from_stdio_file(FILE *fp);
 
-typedef struct __attribute__ ((__packed__)) {
+// The structs below mirror the on-disk ZIP layout, so they must have no padding.
+#pragma pack(push, 1)
+
+typedef struct {
     uint32_t signature; // 0x04034B50
     uint16_t versionNeededToExtract; // unsupported
     uint16_t generalPurposeBitFlag; // unsupported
@@ -79,7 +82,7 @@ typedef struct __attribute__ ((__packed__)) {
     uint16_t extraFieldLength; // unsupported
 } JZLocalFileHeader;
 
-typedef struct __attribute__ ((__packed__)) {
+typedef struct {
     uint32_t signature; // 0x02014B50
     uint16_t versionMadeBy; // unsupported
     uint16_t versionNeededToExtract; // unsupported
@@ -99,7 +102,7 @@ typedef struct __attribute__ ((__packed__)) {
     uint32_t relativeOffsetOflocalHeader;
 } JZGlobalFileHeader;
 
-typedef struct __attribute__ ((__packed__)) {
+typedef struct {
     uint16_t versionNeededToExtract;
     uint16_t generalPurposeBitFlag; // bit 3 indicates data descriptor follows
     uint16_t compressionMethod;
@@ -111,7 +114,7 @@ typedef struct __attribute__ ((__packed__)) {
     uint32_t offset;
 } JZFileHeader;
 
-typedef struct __attribute__ ((__packed__)) {
+typedef struct {
     uint32_t signature; // 0x06054b50
     uint16_t diskNumber; // unsupported
     uint16_t centralDirectoryDiskNumber; // unsupported
@@ -122,6 +125,8 @@ typedef struct __attribute__ ((__packed__)) {
     uint16_t zipCommentLength;
     // Followed by .ZIP file comment (variable size)
 } JZEndRecord;
+
+#pragma pack(pop)
 
 // Callback prototype for central and local file record reading functions.
 // The filename pointer is only valid for the duration of the callback;

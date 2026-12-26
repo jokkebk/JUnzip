@@ -12,6 +12,16 @@
 
 #include "junzip.h"
 
+// Fail the build if the compiler did not pack the header structs. A negative
+// array size is an error in every C and C++ standard, unlike _Static_assert.
+#define JZ_CHECK_SIZE(type, size) \
+    typedef char type##_has_wrong_size[sizeof(type) == (size) ? 1 : -1]
+
+JZ_CHECK_SIZE(JZLocalFileHeader, 30);
+JZ_CHECK_SIZE(JZGlobalFileHeader, 46);
+JZ_CHECK_SIZE(JZFileHeader, 26);
+JZ_CHECK_SIZE(JZEndRecord, 22);
+
 // Standard CRC-32 (polynomial 0xEDB88320, reflected), as used by the ZIP
 // format. The table is built on the stack per call: it costs ~2k simple
 // operations and keeps the function reentrant.

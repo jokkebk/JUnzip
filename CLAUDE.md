@@ -56,7 +56,7 @@ JUnzip is a minimalistic C library for reading and writing ZIP files. The entire
 
 ### Key patterns
 
-- All structs use `__attribute__((__packed__))` to match ZIP binary format exactly
+- ZIP header structs are wrapped in `#pragma pack(push, 1)` to match the binary format exactly; `junzip.c` checks their sizes at compile time
 - The `JZFile` vtable abstraction allows custom I/O backends (not just stdio)
 - Central directory callback pattern: `jzReadCentralDirectory` calls a `JZRecordCallback` for each entry
 - Data descriptor support (bit 3 flag): `jzReadData` auto-consumes the trailing descriptor; callers should pre-fill `JZFileHeader` with central directory sizes when bit 3 is set
